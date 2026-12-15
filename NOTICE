@@ -1,0 +1,58 @@
+hl2270dw-macos V2 (2.0.0)
+=========================
+
+This is a modified version of hl2270dw-macos 1.1.0 by Jon Marler
+(https://github.com/jmarler/hl2270dw-macos), which is itself based on
+brlaser by Peter De Wachter and the Owl-Maintain maintainers
+(https://github.com/Owl-Maintain/brlaser; see README.brlaser.md).
+
+It was prepared in December 2026 for personal use with a
+Brother HL-2270DW. It is not an official release of hl2270dw-macos or
+brlaser, and it is not affiliated with or endorsed by their authors or
+by Brother Industries. Like the original, it is distributed under the
+GNU General Public License, version 2 or (at your option) any later
+version, WITHOUT ANY WARRANTY; see COPYING. Files changed or added for
+V2 say so in their headers.
+
+What changed from 1.1.0
+-----------------------
+
+Print output: unchanged. For every normal job the print stream sent to
+the printer is byte-for-byte identical to 1.1.0. test/tools/compare_outputs.py
+checks this on 71 sample jobs (all paper sizes, custom sizes, 300/600/1200
+dpi, duplex, copies, media types, trays, every Brother option).
+
+1. Faster start of printing. Printer status (toner, drum, paper out,
+   jam, cover open, low/empty toner) is no longer queried over SNMP
+   before the first page. It is reported once, after the print data has
+   been sent, with a 1 s timeout instead of 2 s, and querying stops at
+   the first timeout. Supply levels and alerts still appear in macOS
+   Printers & Scanners. Details and expected savings:
+   docs/snmp-latency.md.
+
+2. Robust input handling. Raster page headers are validated before use
+   (resolution, page size, raster size, duplex flags, color format), and
+   enum fields are read safely. Corrupt or truncated input now ends the
+   job with a clear ERROR message instead of crashing the filter
+   (assertion failure) or silently printing a page that is blank below
+   the cut while reporting success.
+
+3. Removed unused brlaser code: the generic rastertobrlaser filter and
+   its 902-line brlaser.drv.in, the brdecode tool, and their tests. The
+   shared line encoder (src/line.cc) and block writer (src/block.h)
+   remain.
+
+4. Modern build: target-based CMake 3.16+, C++17, an imported CUPS
+   target, -Wall -Wextra, optional sanitizers (HL2270DW_SANITIZE), and
+   install() rules for both filters, the drv and the PPD. Universal
+   macOS builds and macos/build-pkg.sh work as before.
+
+5. Tests and CI: header-validation and status-report unit tests, filter
+   tests for malformed and truncated input and for commandtohl2270dw, a
+   mutation fuzzer (test/tools/fuzz_raster.py), and a GitHub Actions
+   workflow with gcc/clang -Werror builds, ASan/UBSan, fuzzing, an
+   output-equivalence check against 1.1.0, and shellcheck.
+
+The installer package keeps the identifier io.github.jmarler.hl2270dw-macos
+and the same install locations, so it replaces 1.1.0 in place, existing
+print queues keep working, and reinstalling the 1.1.0 package restores it.

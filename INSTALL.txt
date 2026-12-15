@@ -1,0 +1,71 @@
+Brother HL-2270DW Driver for macOS, Version 2.0.0 (V2)
+======================================================
+
+What this is
+------------
+This is the install guide that ships with the GitHub release
+(https://github.com/JollyRogerDiagnostics/hl2270dw-macos-v2/releases).
+V2 is a cleaned-up version of Jon Marler's hl2270dw-macos 1.1.0 driver
+(https://github.com/jmarler/hl2270dw-macos), which is based on brlaser
+and licensed GPL-2.0 or later. It prints exactly the same pages as 1.1.0.
+
+What changed from 1.1.0:
+- It sends your pages first and checks toner afterward, so a slow
+  status check can't hold up printing.
+- Damaged print data ends the job with a clear error instead of crashing.
+- A page that gets cut short now shows as an error instead of printing
+  half blank and reporting success.
+- Unused leftover code was removed, and automated tests were added.
+
+Files in this download
+----------------------
+- hl2270dw-macos-2.0.0.pkg   The installer. It works on Apple silicon and Intel Macs.
+- INSTALL.txt                This file.
+  The full source code is in the GitHub repository (GPL-2.0-or-later).
+
+Install
+-------
+Option 1, Terminal (no security warning):
+    sudo installer -pkg ~/Downloads/hl2270dw-macos-2.0.0.pkg -target /
+  (Change the path if you saved the file somewhere else. It asks for
+  your Mac password.)
+
+Option 2, double-click the .pkg:
+  This package isn't signed by Apple, so macOS will say it "Not Opened"
+  or "could not verify". Open System Settings, go to Privacy & Security,
+  scroll down, and click "Open Anyway". Then follow the installer.
+
+Set up the printer (only needed on a Mac that doesn't already have it):
+  System Settings > Printers & Scanners > Add Printer, choose
+  "Brother HL-2270DW series", and for the driver choose
+  "Brother HL-2270DW series hl2270dw-macos".
+  If the printer is already added with 1.1.0, just run this to switch
+  it to the new driver:
+    sudo lpadmin -p Brother_HL_2270DW -P "/Library/Printers/PPDs/Contents/Resources/Brother HL-2270DW series hl2270dw-macos.gz"
+
+Check it installed:
+    pkgutil --pkg-info io.github.jmarler.hl2270dw-macos
+  It should say version: 2.0.0.
+
+Go back to version 1.1.0
+------------------------
+Get the signed 1.1.0 installer from Jon Marler's releases
+(https://github.com/jmarler/hl2270dw-macos/releases) and install it the
+same way. On the original build machine, a backup copy is in
+~/Desktop/hl2270dw-v1-backup-2026-12-14:
+    sudo installer -pkg ~/Desktop/hl2270dw-v1-backup-2026-12-14/hl2270dw-macos-1.1.0.pkg -target / && sudo lpadmin -p Brother_HL_2270DW -P "/Library/Printers/PPDs/Contents/Resources/Brother HL-2270DW series hl2270dw-macos.gz"
+If the installer refuses, run this first, then repeat the line above:
+    sudo /Library/Printers/hl2270dw/uninstall.sh
+
+Remove completely
+-----------------
+    sudo /Library/Printers/hl2270dw/uninstall.sh
+
+Notes
+-----
+- The driver lives on the Mac only. It works the same whether the
+  printer is on Wi-Fi or a network cable.
+- Toner, drum, paper-out, jam and cover-open alerts show in
+  Printers & Scanners, as before.
+- Built December 14, 2026, on an Apple silicon MacBook Pro. All 7 automatic tests passed.
+- Real-printer testing was done on one HL-2270DW over Ethernet.
