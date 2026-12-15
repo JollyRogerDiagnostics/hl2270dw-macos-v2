@@ -1,0 +1,91 @@
+name: build
+on: [ push, pull_request ]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [ clang++, g++ ]
+    steps:
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install -y libcups2-dev cups-ppdc
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DHL2270DW_WERROR=ON
+        env:
+          CXX: ${{ matrix.compiler }}
+      - name: Build (-Wall -Wextra -Werror)
+        run: cmake --build build --parallel
+      - name: Run tests
+        run: ctest --test-dir build --output-on-failure
+
+  sanitizers:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [ clang++, g++ ]
+    steps:
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install -y libcups2-dev cups-ppdc
+      - uses: actions/checkout@v4
+      - name: Configure with ASan and UBSan
+        run: >
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+          -DHL2270DW_SANITIZE=address,undefined -DHL2270DW_WERROR=ON
+        env:
+          CXX: ${{ matrix.compiler }}
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Run tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Fuzz the raster filter (500 cases)
+        run: python3 test/tools/fuzz_raster.py build/rastertohl2270dw --count 500 --seed ${{ github.run_number }} --crashes fuzz-crashes
+      - name: Keep crashing inputs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-crashes-${{ matrix.compiler }}
+          path: fuzz-crashes
+          if-no-files-found: ignore
+
+  output-equivalence:
+    # Normal jobs must produce exactly the same print stream as v1.1.0.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install -y libcups2-dev cups-ppdc
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build this version
+        run: cmake -S . -B build && cmake --build build --parallel
+      - name: Build v1.1.0
+        run: |
+          git worktree add ../v1 1f69181
+          cmake -S ../v1 -B ../v1/build && cmake --build ../v1/build --parallel --target rastertohl2270dw hl2270dw_ppd
+      - name: Compare print streams
+        run: python3 test/tools/compare_outputs.py ../v1/build/rastertohl2270dw build/rastertohl2270dw --ppd ../v1/build/ppd/hl2270dw.ppd
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck macos/*.sh
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Run tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Build unsigned package
+        run: APP_IDENTITY=- INSTALLER_IDENTITY=- macos/build-pkg.sh
