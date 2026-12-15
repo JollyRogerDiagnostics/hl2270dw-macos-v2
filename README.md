@@ -18,6 +18,20 @@ Print output is the same. For normal jobs the data sent to the printer is **byte
 
 See [NOTICE](NOTICE), [ChangeLog](ChangeLog) and [docs/snmp-latency.md](docs/snmp-latency.md) for details. The full feature and option reference from 1.1.0 is in [README-DETAILS.md](README-DETAILS.md).
 
+## Size compared with 1.1.0
+
+V2's driver source is about a quarter smaller than 1.1.0, mostly from removing unused code inherited from brlaser. The added size went into tests.
+
+| | 1.1.0 | 2.0.0 (V2) | Change |
+|---|---|---|---|
+| Driver source files (`src/`, .cc/.h) | 19 | 15 | 4 fewer |
+| Driver source lines | 2,281 | 1,709 | 572 fewer (25%) |
+| Driver source bytes | 69,687 | 58,576 | 11,111 fewer (16%) |
+| Test files | 11 | 16 | 5 more |
+| Test lines | 1,945 | 2,903 | 958 more |
+
+Across the project, 27 files changed, with 1,948 lines removed and 1,674 added. The largest single removal was a 902-line list of other Brother printer models.
+
 ## Install
 
 1. Download `hl2270dw-macos-2.0.0.pkg` from the [Releases](../../releases) page (or `release/hl2270dw-macos-2.0.0.pkg` in this repo). A zip with the install guide is also there.
