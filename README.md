@@ -32,6 +32,12 @@ V2's driver source is about a quarter smaller than 1.1.0, mostly from removing u
 
 Across the project, 27 files changed, with 1,948 lines removed and 1,674 added. The largest single removal was a 902-line list of other Brother printer models.
 
+## macOS compatibility
+
+- **Minimum:** macOS 11 Big Sur (2020) or later. The build sets `CMAKE_OSX_DEPLOYMENT_TARGET` to 11.0, and both the Apple silicon and Intel filters are marked `minos 11.0`. macOS 10.15 Catalina and earlier, including the 2017–2019 releases, are **not supported**.
+- **Built and installed on:** macOS 27.2.1 on Apple silicon (built with the macOS 27.2 SDK).
+- **Not tested separately:** the macOS versions between 11 and 27, and Intel Macs. They meet the minimum but haven't been checked one by one.
+
 ## Install
 
 1. Download `hl2270dw-macos-2.0.0.pkg` from the [Releases](../../releases) page (or `release/hl2270dw-macos-2.0.0.pkg` in this repo). A zip with the install guide is also there.
