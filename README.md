@@ -1,4 +1,4 @@
-# hl2270dw-macos V2
+# Brother HL-2270DW Driver for macOS (hl2270dw-macos V2)
 
 A community-rebuilt CUPS driver for the **Brother HL-2270DW** laser printer on macOS. Universal binary: runs natively on Apple silicon and Intel Macs. Version **2.0.0**.
 
